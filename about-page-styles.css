@@ -1,0 +1,42 @@
+/* About Page Styles */
+.about-card {
+    background: linear-gradient(135deg, rgba(22, 33, 62, 0.6), rgba(26, 26, 46, 0.6));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(233, 69, 96, 0.2);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.feature-box {
+    text-align: center;
+    padding: 20px;
+    background: rgba(15, 52, 96, 0.3);
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.feature-box:hover {
+    background: rgba(233, 69, 96, 0.1);
+    transform: translateY(-5px);
+}
+
+.tech-badge {
+    padding: 12px 20px;
+    background: rgba(22, 33, 62, 0.8);
+    border: 1px solid rgba(233, 69, 96, 0.3);
+    border-radius: 20px;
+    color: #8b9dc3;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.3s;
+}
+
+.tech-badge:hover {
+    background: rgba(233, 69, 96, 0.2);
+    color: #e94560;
+    border-color: #e94560;
+    transform: translateY(-2px);
+}

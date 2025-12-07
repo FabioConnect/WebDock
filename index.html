@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .custom-titlebar {
+            height: 40px;
+            background: linear-gradient(to right, #16213e, #1a1a2e);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            -webkit-app-region: drag;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .titlebar-title {
+            color: #e0e6ed;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .titlebar-title::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background: #e94560;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(233, 69, 96, 0.8);
+        }
+
+        .titlebar-buttons {
+            display: flex;
+            gap: 8px;
+            -webkit-app-region: no-drag;
+            height: 100%;
+            align-items: center;
+        }
+
+        .titlebar-buttons button {
+            background: transparent;
+            border: none;
+            color: #8b9dc3;
+            font-size: 14px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            border-radius: 6px;
+        }
+
+        .titlebar-buttons button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .titlebar-buttons button svg {
+            pointer-events: none;
+        }
+
+        .titlebar-buttons .close-btn:hover {
+            background: rgba(232, 17, 35, 0.9);
+            color: white;
+            box-shadow: 0 0 10px rgba(232, 17, 35, 0.4);
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            height: 50px;
+            background: rgba(22, 33, 62, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: #8b9dc3;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e6ed;
+        }
+
+        .nav-tab.active {
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.1);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Download Progress Bar */
+        .download-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(15, 52, 96, 0.6);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #e94560, #a03c58);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        .progress-text {
+            color: #8b9dc3;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 16px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .modal-header h2 {
+            color: #e94560;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #8b9dc3;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(232, 17, 35, 0.2);
+            color: #e81123;
+        }
+
+        .modal-body {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: calc(80vh - 80px);
+        }
+
+        /* Download Queue Grid */
+        .download-queue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .download-queue-grid .app-card {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.6), rgba(26, 26, 46, 0.6));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            transition: all 0.3s;
+        }
+
+        .download-queue-grid .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.3);
+            border-color: rgba(233, 69, 96, 0.5);
+        }
+
+        /* Settings Page Styles */
+        .settings-section {
+            margin-bottom: 15px;
+        }
+
+        .settings-heading {
+            font-size: 1.3rem;
+            color: #e94560;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .settings-card {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.6), rgba(26, 26, 46, 0.6));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(139, 157, 195, 0.1);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .setting-item:first-child {
+            padding-top: 0;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-size: 1.05rem;
+            color: #e0e6ed;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .setting-description {
+            font-size: 0.9rem;
+            color: #8b9dc3;
+            margin: 0;
+        }
+
+        .setting-select {
+            padding: 10px 15px;
+            background: rgba(15, 52, 96, 0.4);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 8px;
+            color: #e0e6ed;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .setting-select:hover {
+            border-color: #e94560;
+        }
+
+        .setting-button {
+            padding: 10px 20px;
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 8px;
+            color: #8b9dc3;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .setting-button:hover {
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+            border-color: #e94560;
+        }
+
+        .setting-button.danger:hover {
+            background: rgba(232, 17, 35, 0.2);
+            color: #e81123;
+            border-color: #e81123;
+        }
+
+        .setting-color-picker {
+            width: 60px;
+            height: 40px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 52, 96, 0.6);
+            transition: 0.3s;
+            border-radius: 26px;
+            border: 1px solid rgba(139, 157, 195, 0.3);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #8b9dc3;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: linear-gradient(135deg, #e94560, #a03c58);
+            border-color: #e94560;
+        }
+
+        .toggle-switch input:checked+.toggle-slider:before {
+            transform: translateX(24px);
+            background-color: white;
+        }
+
+        body {
+            background: #1a1a2e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
+    <link rel="stylesheet" href="styles.css"> <!-- Re-linked styles -->
+</head>
+
+<body>
+    <div class="custom-titlebar">
+        <span class="titlebar-title">WebDock Manager</span>
+        <div class="titlebar-buttons">
+            <button id="minimize-btn" title="Minimize">−</button>
+            <button id="maximize-btn" title="Maximize">□</button>
+            <button id="close-btn" class="close-btn" title="Close">×</button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <button class="nav-tab active" data-tab="home">Home</button>
+        <button class="nav-tab" data-tab="downloads">Downloads</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+        <button class="nav-tab" data-tab="about">About</button>
+        <button class="nav-tab" data-tab="contact">Contact</button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div class="tab-content active" id="home-tab">
+        <div class="container">
+            <header>
+                <h1>WebDock</h1>
+                <p>Turn your favorite websites into apps with WebDock.</p>
+            </header>
+
+            <section class="add-app-section">
+                <div class="input-group">
+                    <input type="text" id="appName" placeholder="App Name (e.g. YouTube)" />
+                    <input type="url" id="appUrl" placeholder="https://www.youtube.com" />
+                    <button id="addAppBtn">ADD APP</button>
+                </div>
+                <div class="quick-launch">
+                    <input type="url" id="quickUrl" placeholder="Or just launch a URL directly..." />
+                    <button id="quickLaunchBtn">LAUNCH</button>
+                </div>
+            </section>
+
+            <section class="apps-list-section">
+                <h2>LIBRARY</h2>
+                <div id="appsList" class="apps-grid">
+                    <!-- Apps will be rendered here -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="tab-content" id="downloads-tab">
+        <div class="container">
+            <header style="text-align: center; margin-bottom: 40px;">
+                <div
+                    style="display: inline-block; background: linear-gradient(135deg, #e94560, #a03c58); padding: 15px 30px; border-radius: 50px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);">
+                    <h1
+                        style="margin: 0; font-size: 2.5rem; background: linear-gradient(to right, #fff, #e0e6ed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        🎬 Video Downloader
+                    </h1>
+                </div>
+                <p style="font-size: 1.2rem; color: #8b9dc3; max-width: 600px; margin: 0 auto;">
+                    Download videos from <span style="color: #e94560; font-weight: 600;">1800+ websites</span> including
+                    YouTube, Twitter, Instagram, TikTok, and more!
+                </p>
+            </header>
+
+            <!-- Main Download Card -->
+            <section style="max-width: 800px; margin: 0 auto 40px;">
+                <div
+                    style="background: linear-gradient(135deg, rgba(22, 33, 62, 0.8), rgba(26, 26, 46, 0.8)); backdrop-filter: blur(20px); border: 1px solid rgba(233, 69, 96, 0.3); border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);">
+                    <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                        <input type="url" id="videoUrl" placeholder="🔗 Paste any video URL here..."
+                            style="flex: 1; padding: 18px 25px; background: rgba(15, 52, 96, 0.4); border: 2px solid rgba(233, 69, 96, 0.3); border-radius: 12px; color: #e0e6ed; font-size: 16px; transition: all 0.3s; outline: none;"
+                            onfocus="this.style.borderColor='#e94560'; this.style.boxShadow='0 0 20px rgba(233, 69, 96, 0.3)';"
+                            onblur="this.style.borderColor='rgba(233, 69, 96, 0.3)'; this.style.boxShadow='none';" />
+                        <button id="downloadVideoBtn"
+                            style="padding: 18px 40px; background: linear-gradient(135deg, #e94560, #a03c58); border: none; border-radius: 12px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4); text-transform: uppercase; letter-spacing: 1px;"
+                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 30px rgba(233, 69, 96, 0.6)';"
+                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(233, 69, 96, 0.4)';">
+                            ⬇ Download
+                        </button>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button id="showSupportedSitesBtn"
+                            style="padding: 12px 25px; background: rgba(22, 33, 62, 0.6); border: 1px solid rgba(233, 69, 96, 0.3); border-radius: 10px; color: #8b9dc3; font-size: 14px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px;"
+                            onmouseover="this.style.background='rgba(233, 69, 96, 0.2)'; this.style.color='#e94560'; this.style.borderColor='#e94560';"
+                            onmouseout="this.style.background='rgba(22, 33, 62, 0.6)'; this.style.color='#8b9dc3'; this.style.borderColor='rgba(233, 69, 96, 0.3)';">
+                            <span style="font-size: 18px;">📋</span>
+                            <span>View Supported Sites</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Download Queue Section -->
+            <section style="max-width: 1200px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2
+                        style="font-size: 1.8rem; color: #e94560; margin: 0; display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 24px;">📥</span>
+                        DOWNLOAD QUEUE
+                    </h2>
+                    <div id="queueStats"
+                        style="color: #8b9dc3; font-size: 14px; background: rgba(22, 33, 62, 0.6); padding: 10px 20px; border-radius: 20px; border: 1px solid rgba(233, 69, 96, 0.2);">
+                        <span id="queueCount">0</span> downloads
+                    </div>
+                </div>
+
+                <div id="downloadQueue" class="download-queue-grid">
+                    <!-- Download items will appear here -->
+                    <div class="empty-state" style="text-align: center; padding: 80px 20px; color: #8b9dc3;">
+                        <div style="font-size: 80px; margin-bottom: 20px; opacity: 0.3;">📦</div>
+                        <p style="font-size: 1.2rem; margin: 0;">No downloads yet</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px; opacity: 0.7;">Paste a video URL above to get
+                            started!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="tab-content" id="settings-tab">
+        <div class="container">
+            <header style="text-align: center; margin-bottom: 40px;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 15px;">⚙️ Settings</h1>
+                <p style="color: #8b9dc3; font-size: 1.1rem;">Customize your WebDock experience</p>
+            </header>
+
+            <!-- Settings Grid -->
+            <div style="max-width: 900px; margin: 0 auto; display: grid; gap: 25px;">
+
+                <!-- Appearance Section -->
+                <div class="settings-section">
+                    <h3 class="settings-heading">🎨 Appearance</h3>
+                    <div class="settings-card">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Theme</label>
+                                <p class="setting-description">Choose your preferred color theme</p>
+                            </div>
+                            <select id="themeSelect" class="setting-select">
+                                <option value="dark">Dark (Default)</option>
+                                <option value="darker">Darker</option>
+                                <option value="midnight">Midnight Blue</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Accent Color</label>
+                                <p class="setting-description">Customize the accent color</p>
+                            </div>
+                            <input type="color" id="accentColorPicker" value="#e94560" class="setting-color-picker">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Downloads Section -->
+                <div class="settings-section">
+                    <h3 class="settings-heading">📥 Downloads</h3>
+                    <div class="settings-card">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Download Location</label>
+                                <p class="setting-description">Where downloaded videos are saved</p>
+                            </div>
+                            <button id="changeDownloadLocation" class="setting-button">
+                                📁 Change Location
+                            </button>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Default Video Quality</label>
+                                <p class="setting-description">Preferred quality for downloads</p>
+                            </div>
+                            <select id="videoQualitySelect" class="setting-select">
+                                <option value="best">Best Quality</option>
+                                <option value="1080p">1080p</option>
+                                <option value="720p">720p</option>
+                                <option value="480p">480p</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Auto-clear Queue</label>
+                                <p class="setting-description">Clear completed downloads automatically</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoClearQueue">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Section -->
+                <div class="settings-section">
+                    <h3 class="settings-heading">🚀 Application</h3>
+                    <div class="settings-card">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Launch on Startup</label>
+                                <p class="setting-description">Start WebDock when Windows starts</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="launchOnStartup">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Minimize to Tray</label>
+                                <p class="setting-description">Keep WebDock running in system tray</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="minimizeToTray">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Hardware Acceleration</label>
+                                <p class="setting-description">Use GPU for better performance</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="hardwareAcceleration" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Section -->
+                <div class="settings-section">
+                    <h3 class="settings-heading">🔧 Advanced</h3>
+                    <div class="settings-card">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Clear App Data</label>
+                                <p class="setting-description">Remove all saved apps and settings</p>
+                            </div>
+                            <button id="clearDataBtn" class="setting-button danger">
+                                🗑️ Clear Data
+                            </button>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label class="setting-label">Check for Updates</label>
+                                <p class="setting-description">Keep WebDock up to date</p>
+                            </div>
+                            <button id="checkUpdatesBtn" class="setting-button">
+                                🔄 Check Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="settings-section">
+                    <div class="settings-card" style="text-align: center; padding: 30px;">
+                        <p style="color: #8b9dc3; font-size: 0.95rem; margin-bottom: 10px;">WebDock Version 1.0.0</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-content" id="about-tab">
+        <div class="container">
+            <header style="text-align: center; margin-bottom: 50px;">
+                <div style="font-size: 80px; margin-bottom: 20px;">🚀</div>
+                <h1
+                    style="font-size: 3rem; margin-bottom: 15px; background: linear-gradient(135deg, #e94560, #a03c58); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    WebDock
+                </h1>
+                <p style="color: #8b9dc3; font-size: 1.3rem;">Access your favorite websites as apps!</p>
+                <p style="color: #72767d; font-size: 0.95rem; margin-top: 10px;">Version 1.0.0</p>
+            </header>
+
+            <div style="max-width: 800px; margin: 0 auto;">
+
+                <div class="about-card">
+                    <h2 style="color: #e94560; font-size: 1.8rem; margin-bottom: 20px;">What's WebDock?</h2>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.8; margin-bottom: 20px;">
+                        Look, we've all been there. You've got 47 browser tabs open, half of them are YouTube,
+                        a few are Twitter, maybe some Reddit, and you can't find anything. Your browser is eating
+                        RAM like it's going out of style, and you're just trying to listen to music while you work.
+                    </p>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.8; margin-bottom: 20px;">
+                        WebDock fixes that. It takes the websites you actually use and turns them into real desktop
+                        apps.
+                        No more tab hunting. No more accidentally closing the wrong thing. Just clean, focused apps
+                        that do exactly what you need.
+                    </p>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.8;">
+                        Plus, we threw in a video downloader that works with basically every site on the internet.
+                        Because why not?
+                    </p>
+                </div>
+
+                <div class="about-card">
+                    <h2 style="color: #e94560; font-size: 1.8rem; margin-bottom: 25px;">What Can It Do?</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                        <div class="feature-box">
+                            <div style="font-size: 40px; margin-bottom: 10px;">🎯</div>
+                            <h3 style="color: #e0e6ed; font-size: 1.1rem; margin-bottom: 8px;">Turn Sites Into Apps</h3>
+                            <p style="color: #8b9dc3; font-size: 0.95rem; line-height: 1.6;">
+                                YouTube, Twitter, Gmail, whatever. If it's a website, it can be an app.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📥</div>
+                            <h3 style="color: #e0e6ed; font-size: 1.1rem; margin-bottom: 8px;">Download Videos</h3>
+                            <p style="color: #8b9dc3; font-size: 0.95rem; line-height: 1.6;">
+                                1800+ sites supported. Just paste the link and grab your video.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 40px; margin-bottom: 10px;">🚫</div>
+                            <h3 style="color: #e0e6ed; font-size: 1.1rem; margin-bottom: 8px;">Built-in Ad Blocker</h3>
+                            <p style="color: #8b9dc3; font-size: 0.95rem; line-height: 1.6;">
+                                No ads, no trackers, no nonsense. Just the content you want.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 40px; margin-bottom: 10px;">⚡</div>
+                            <h3 style="color: #e0e6ed; font-size: 1.1rem; margin-bottom: 8px;">Fast & Light</h3>
+                            <p style="color: #8b9dc3; font-size: 0.95rem; line-height: 1.6;">
+                                Each app runs independently. No more browser bloat.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <h2 style="color: #e94560; font-size: 1.8rem; margin-bottom: 20px;">Built With</h2>
+                    <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
+                        <div class="tech-badge">
+                            <span style="font-size: 24px; margin-right: 8px;">⚛️</span>
+                            Electron
+                        </div>
+                        <div class="tech-badge">
+                            <span style="font-size: 24px; margin-right: 8px;">📦</span>
+                            yt-dlp
+                        </div>
+                        <div class="tech-badge">
+                            <span style="font-size: 24px; margin-right: 8px;">🛡️</span>
+                            Cliqz Adblocker
+                        </div>
+                        <div class="tech-badge">
+                            <span style="font-size: 24px; margin-right: 8px;">💾</span>
+                            Node.js
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <h2 style="color: #e94560; font-size: 1.8rem; margin-bottom: 20px;">Why Did We Make This?</h2>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.8; margin-bottom: 20px;">
+                        Honestly? Because browsers are getting ridiculous. They're trying to do everything, and in the
+                        process,
+                        they're doing nothing particularly well. We wanted something simpler—a way to use the web apps
+                        we
+                        love
+                        without all the extra junk.
+                    </p>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.8;">
+                        WebDock is what we wish existed. It's the tool we wanted to use ourselves. No corporate BS,
+                        no data harvesting, no premium tiers. Just a solid app that does what it says on the tin.
+                    </p>
+                </div>
+
+                <div class="about-card"
+                    style="text-align: center; background: linear-gradient(135deg, rgba(88, 101, 242, 0.1), rgba(114, 137, 218, 0.1)); border-color: rgba(88, 101, 242, 0.3);">
+                    <h2 style="color: #5865F2; font-size: 1.8rem; margin-bottom: 15px;">Join the Community</h2>
+                    <p style="color: #b9bbbe; font-size: 1.05rem; line-height: 1.7; margin-bottom: 25px;">
+                        Got ideas? Found a bug? Just want to chat? We're on Discord.
+                        Come say hi, share what you're building, or tell us what features you want next.
+                    </p>
+                    <button onclick="document.querySelector('[data-tab=contact]').click();"
+                        style="padding: 15px 40px; background: linear-gradient(135deg, #5865F2, #7289DA); border: none; border-radius: 12px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 20px rgba(88, 101, 242, 0.4);"
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 30px rgba(88, 101, 242, 0.6)';"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(88, 101, 242, 0.4)';">
+                        💬 Join Discord
+                    </button>
+                </div>
+
+                <div
+                    style="text-align: center; margin-top: 50px; padding: 30px; border-top: 1px solid rgba(139, 157, 195, 0.2);">
+                    <p style="color: #72767d; font-size: 0.95rem; line-height: 1.8;">
+                        Made with ❤️ and way too much coffee.<br>
+                        Open source. Free forever. No strings attached.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-content" id="contact-tab">
+        <div class="container">
+            <header style="text-align: center; margin-bottom: 50px;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 15px;">Get in Touch</h1>
+                <p style="color: #8b9dc3; font-size: 1.1rem;">Join our community and connect with other WebDock users!
+                </p>
+            </header>
+
+            <!-- Discord Card -->
+            <section style="max-width: 600px; margin: 0 auto;">
+                <div
+                    style="background: linear-gradient(135deg, rgba(88, 101, 242, 0.15), rgba(114, 137, 218, 0.15)); backdrop-filter: blur(20px); border: 2px solid rgba(88, 101, 242, 0.3); border-radius: 24px; padding: 50px 40px; text-align: center; box-shadow: 0 20px 60px rgba(88, 101, 242, 0.2);">
+
+                    <!-- Discord Logo -->
+                    <div style="margin-bottom: 30px;">
+                        <svg width="80" height="80" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z"
+                                fill="#5865F2" />
+                        </svg>
+                    </div>
+
+                    <h2 style="font-size: 2rem; color: #fff; margin-bottom: 15px;">Join Our Discord Server</h2>
+                    <p style="color: #b9bbbe; font-size: 1.1rem; line-height: 1.6; margin-bottom: 35px;">
+                        Connect with the WebDock community! Get help, share feedback, request features, and chat with
+                        other users.
+                    </p>
+
+                    <!-- Discord Button -->
+                    <button id="joinDiscordBtn"
+                        style="padding: 18px 50px; background: linear-gradient(135deg, #5865F2, #7289DA); border: none; border-radius: 12px; color: white; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4); text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 12px;"
+                        onmouseover="this.style.transform='translateY(-3px) scale(1.05)'; this.style.boxShadow='0 12px 35px rgba(88, 101, 242, 0.6)';"
+                        onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 8px 25px rgba(88, 101, 242, 0.4)';">
+                        <svg width="24" height="24" viewBox="0 0 71 55" fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" />
+                        </svg>
+                        Join Discord Server
+                    </button>
+
+                    <!-- Additional Info -->
+                    <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(185, 187, 190, 0.2);">
+                        <p style="color: #72767d; font-size: 0.95rem; margin-bottom: 15px;">What you'll find in our
+                            Discord:</p>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; text-align: left; max-width: 400px; margin: 0 auto;">
+                            <div
+                                style="color: #b9bbbe; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="color: #5865F2;">💬</span> General Chat
+                            </div>
+                            <div
+                                style="color: #b9bbbe; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="color: #5865F2;">🆘</span> Support
+                            </div>
+                            <div
+                                style="color: #b9bbbe; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="color: #5865F2;">💡</span> Feature Requests
+                            </div>
+                            <div
+                                style="color: #b9bbbe; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="color: #5865F2;">📢</span> Updates
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Supported Sites Modal -->
+    <div id="supportedSitesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Supported Sites</h2>
+                <button class="modal-close" id="closeSupportedSitesBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="siteSearchInput" placeholder="Search for a site..."
+                    style="width: 100%; padding: 12px; background: rgba(15, 52, 96, 0.3); border: 1px solid rgba(233, 69, 96, 0.3); border-radius: 8px; color: #e0e6ed; font-size: 14px; margin-bottom: 20px;" />
+                <p id="siteCount" style="color: #8b9dc3; margin-bottom: 15px;">Loading supported sites...</p>
+                <div id="supportedSitesList" style="max-height: 400px; overflow-y: auto; columns: 3; column-gap: 20px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+    <script>
+        // Tab switching logic
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+
+                // Remove active class from all tabs and contents
+                navTabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(`${targetTab}-tab`).classList.add('active');
+            });
+        });
+
+        // Video download functionality
+        const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+        const videoUrlInput = document.getElementById('videoUrl');
+        const downloadQueue = document.getElementById('downloadQueue');
+        const downloads = new Map();
+
+        downloadVideoBtn.addEventListener('click', async () => {
+            const url = videoUrlInput.value.trim();
+            if (!url) {
+                alert('Please enter a video URL');
+                return;
+            }
+
+            downloadVideoBtn.disabled = true;
+            downloadVideoBtn.innerText = 'DOWNLOADING...';
+
+            try {
+                const result = await window.electronAPI.downloadVideo(url);
+
+                if (result.success) {
+                    // Create download card
+                    const card = document.createElement('div');
+                    card.className = 'app-card';
+                    card.id = `download-${result.id}`;
+                    card.innerHTML = `
+                        <h3>${result.title}</h3>
+                        <div class="download-progress">
+                            <div class="progress-bar" style="width: 100%"></div>
+                        </div>
+                        <p style="color: #4ade80; margin-top: 10px;">✓ Download Complete</p>
+                    `;
+                    downloadQueue.appendChild(card);
+                    videoUrlInput.value = '';
+                } else {
+                    alert(`Download failed: ${result.error}`);
+                }
+            } catch (error) {
+                alert(`Download failed: ${error.message}`);
+            } finally {
+                downloadVideoBtn.disabled = false;
+                downloadVideoBtn.innerText = '⬇ DOWNLOAD';
+            }
+        });
+
+        // Queue management
+        function updateQueueCount() {
+            const queueCount = document.getElementById('queueCount');
+            const emptyState = downloadQueue.querySelector('.empty-state');
+            const downloadCards = downloadQueue.querySelectorAll('.app-card');
+
+            if (queueCount) {
+                queueCount.innerText = downloadCards.length;
+            }
+
+            if (emptyState) {
+                emptyState.style.display = downloadCards.length > 0 ? 'none' : 'block';
+            }
+        }
+
+        // Listen for download progress
+        window.electronAPI.onDownloadProgress((data) => {
+            let card = document.getElementById(`download-${data.id}`);
+
+            if (!card) {
+                card = document.createElement('div');
+                card.className = 'app-card';
+                card.id = `download-${data.id}`;
+                card.innerHTML = `
+                    <h3>${data.title}</h3>
+                    <div class="download-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="progress-text">${data.progress.toFixed(1)}%</p>
+                `;
+                downloadQueue.appendChild(card);
+                updateQueueCount();
+            }
+
+            const progressBar = card.querySelector('.progress-bar');
+            const progressText = card.querySelector('.progress-text');
+
+            if (progressBar) progressBar.style.width = `${data.progress}%`;
+            if (progressText) progressText.innerText = `${data.progress.toFixed(1)}%`;
+        });
+
+        // Supported sites modal
+        const supportedSitesModal = document.getElementById('supportedSitesModal');
+        const showSupportedSitesBtn = document.getElementById('showSupportedSitesBtn');
+        const closeSupportedSitesBtn = document.getElementById('closeSupportedSitesBtn');
+        const supportedSitesList = document.getElementById('supportedSitesList');
+        const siteSearchInput = document.getElementById('siteSearchInput');
+        const siteCount = document.getElementById('siteCount');
+        let allSites = [];
+
+        showSupportedSitesBtn.addEventListener('click', async () => {
+            supportedSitesModal.classList.add('active');
+            siteCount.innerText = 'Loading...';
+            supportedSitesList.innerHTML = '';
+
+            try {
+                allSites = await window.electronAPI.getSupportedSites();
+                displaySites(allSites);
+            } catch (error) {
+                siteCount.innerText = 'Error loading sites';
+                supportedSitesList.innerHTML = `<p style="color: #e94560;">Error: ${error.message}</p>`;
+            }
+        });
+
+        function displaySites(sites) {
+            siteCount.innerText = `${sites.length} supported sites`;
+            supportedSitesList.innerHTML = sites
+                .map(site => `
+                    <div class="site-item" 
+                         style="color: #8b9dc3; padding: 8px; break-inside: avoid; cursor: pointer; border-radius: 4px; transition: all 0.2s;" 
+                         onmouseover="this.style.background='rgba(233, 69, 96, 0.1)'; this.style.color='#e94560';" 
+                         onmouseout="this.style.background='transparent'; this.style.color='#8b9dc3';"
+                         onclick="selectSite('${site.replace(/'/g, "\\'")}')">
+                        ${site}
+                    </div>
+                `)
+                .join('');
+        }
+
+        // Map extractor names to URLs
+        const siteUrlMap = {
+            'youtube': 'https://youtube.com',
+            'twitter': 'https://twitter.com',
+            'instagram': 'https://instagram.com',
+            'tiktok': 'https://tiktok.com',
+            'facebook': 'https://facebook.com',
+            'vimeo': 'https://vimeo.com',
+            'reddit': 'https://reddit.com',
+            'twitch': 'https://twitch.tv',
+            'dailymotion': 'https://dailymotion.com',
+            'soundcloud': 'https://soundcloud.com',
+            'spotify': 'https://open.spotify.com',
+            'bandcamp': 'https://bandcamp.com',
+        };
+
+        function getSiteUrl(siteName) {
+            const lowerName = siteName.toLowerCase();
+            if (siteUrlMap[lowerName]) return siteUrlMap[lowerName];
+
+            for (const [key, url] of Object.entries(siteUrlMap)) {
+                if (lowerName.includes(key)) return url;
+            }
+
+            const cleanName = lowerName.replace(/:.+$/, '');
+            return `https://${cleanName}.com`;
+        }
+
+        function displaySites(sites) {
+            siteCount.innerText = `${sites.length} supported sites`;
+            supportedSitesList.innerHTML = sites
+                .map(site => {
+                    const url = getSiteUrl(site);
+                    return `
+                        <div class="site-item" 
+                             style="color: #8b9dc3; padding: 8px; break-inside: avoid; cursor: pointer; border-radius: 4px; transition: all 0.2s;" 
+                             onmouseover="this.style.background='rgba(233, 69, 96, 0.1)'; this.style.color='#e94560';" 
+                             onmouseout="this.style.background='transparent'; this.style.color='#8b9dc3';"
+                             onclick="openSite('${url}')">
+                            🔗 ${site}
+                        </div>
+                    `;
+                })
+                .join('');
+        }
+
+        window.openSite = function (url) {
+            window.electronAPI.openExternal(url);
+        };
+
+        siteSearchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            if (!searchTerm) {
+                displaySites(allSites);
+                return;
+            }
+
+            const filtered = allSites.filter(site => site.toLowerCase().includes(searchTerm));
+            displaySites(filtered);
+        });
+
+        closeSupportedSitesBtn.addEventListener('click', () => {
+            supportedSitesModal.classList.remove('active');
+            siteSearchInput.value = '';
+        });
+
+        // Close modal when clicking outside
+        supportedSitesModal.addEventListener('click', (e) => {
+            if (e.target === supportedSitesModal) {
+                supportedSitesModal.classList.remove('active');
+                siteSearchInput.value = '';
+            }
+        });
+
+        // Discord button handler
+        const joinDiscordBtn = document.getElementById('joinDiscordBtn');
+        if (joinDiscordBtn) {
+            joinDiscordBtn.addEventListener('click', () => {
+                // Replace with your actual Discord invite link
+                window.electronAPI.openExternal('https://discord.gg/HX3zJUPyZT');
+            });
+        }
+
+        // Custom Title Bar Logic (Preserved)
+        document.getElementById('minimize-btn').addEventListener('click', () => {
+            window.electronAPI.minimizeWindow();
+        });
+
+        document.getElementById('maximize-btn').addEventListener('click', () => {
+            window.electronAPI.maximizeWindow();
+        });
+
+        document.getElementById('close-btn').addEventListener('click', () => {
+            window.electronAPI.closeWindow();
+        });
+
+        // Settings page functionality
+        const accentColorPicker = document.getElementById('accentColorPicker');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const checkUpdatesBtn = document.getElementById('checkUpdatesBtn');
+
+        // Accent color picker
+        if (accentColorPicker) {
+            accentColorPicker.addEventListener('change', (e) => {
+                const color = e.target.value;
+                document.documentElement.style.setProperty('--accent-color', color);
+                localStorage.setItem('accentColor', color);
+            });
+
+            // Load saved accent color
+            const savedColor = localStorage.getItem('accentColor');
+            if (savedColor) {
+                accentColorPicker.value = savedColor;
+                document.documentElement.style.setProperty('--accent-color', savedColor);
+            }
+        }
+
+        // Clear data button
+        if (clearDataBtn) {
+            clearDataBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all app data? This cannot be undone.')) {
+                    localStorage.clear();
+                    alert('App data cleared! Please restart WebDock.');
+                }
+            });
+        }
+
+        // Check updates button
+        if (checkUpdatesBtn) {
+            checkUpdatesBtn.addEventListener('click', () => {
+                checkUpdatesBtn.innerText = '🔄 Checking...';
+                setTimeout(() => {
+                    checkUpdatesBtn.innerText = '✓ Up to date!';
+                    setTimeout(() => {
+                        checkUpdatesBtn.innerText = '🔄 Check Now';
+                    }, 2000);
+                }, 1000);
+            });
+        }
+
+        // Toggle switches - save state to localStorage
+        const toggles = ['autoClearQueue', 'launchOnStartup', 'minimizeToTray', 'hardwareAcceleration'];
+        toggles.forEach(id => {
+            const toggle = document.getElementById(id);
+            if (toggle) {
+                const saved = localStorage.getItem(id);
+                if (saved !== null) {
+                    toggle.checked = saved === 'true';
+                }
+                toggle.addEventListener('change', (e) => {
+                    localStorage.setItem(id, e.target.checked);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

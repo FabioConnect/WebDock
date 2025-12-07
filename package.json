@@ -1,0 +1,46 @@
+{
+  "name": "webdock-manager",
+  "productName": "WebDock",
+  "description": "Convert websites into standalone desktop apps.",
+  "keywords": [],
+  "main": "./main.js",
+  "version": "1.0.0",
+  "author": "Fabio",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.webdock.manager",
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "FabioConnect",
+        "repo": "WebDock"
+      }
+    ],
+    "files": [
+      "**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "dependencies": {
+    "@cliqz/adblocker-electron": "^1.34.0",
+    "cross-fetch": "^4.1.0",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.6.2"
+  }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="mobile.css">
+    <title>WebDock App</title>
+</head>
+
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <!-- Notch visualization -->
+            <div class="notch"></div>
+
+            <!-- Custom Window Controls -->
+            <div class="controls">
+                <div class="control-btn min-btn" id="minBtn" title="Minimize"></div>
+                <div class="control-btn close-btn" id="closeBtn" title="Close"></div>
+            </div>
+        </div>
+
+        <div class="screen">
+            <webview id="appAuthView" src="about:blank" allowpopups></webview>
+        </div>
+
+        <div class="home-indicator-area">
+            <div class="home-indicator"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL from query parameter
+        const params = new URLSearchParams(window.location.search);
+        const targetUrl = decodeURIComponent(params.get('url'));
+        const webview = document.getElementById('appAuthView');
+
+        if (targetUrl) {
+            webview.src = targetUrl;
+        }
+
+        // Window Controls Logic using electronAPI from preload
+        document.getElementById('minBtn').addEventListener('click', () => {
+            window.electronAPI.minimizeWindow();
+        });
+
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            window.electronAPI.closeWindow();
+        });
+    </script>
+</body>
+
+</html>

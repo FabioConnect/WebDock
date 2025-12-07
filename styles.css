@@ -1,0 +1,356 @@
+:root {
+    --bg-color: #1a1a2e;
+    --surface-color: rgba(22, 33, 62, 0.7);
+    --surface-hover: rgba(22, 33, 62, 0.9);
+    --primary-color: #0f3460;
+    --accent-color: #e94560;
+    --text-primary: #ffffff;
+    --text-secondary: #8b9dc3;
+    --border-color: rgba(233, 69, 96, 0.3);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    --glass-border: 1px solid rgba(233, 69, 96, 0.1);
+    --neon-glow: 0 0 10px rgba(233, 69, 96, 0.5), 0 0 20px rgba(233, 69, 96, 0.3);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--surface-color);
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+    box-shadow: var(--neon-glow);
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    background-image:
+        radial-gradient(circle at 15% 50%, rgba(233, 69, 96, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(15, 52, 96, 0.15) 0%, transparent 25%);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Body handles vertical scrolling */
+}
+
+.container {
+    max-width: 1200px;
+    /* Increased from 900px for better fullscreen use */
+    margin: 0 auto;
+    padding: 20px;
+    /* Responsive padding */
+    animation: fadeIn 0.6s ease-out;
+    min-height: calc(100vh - 32px);
+    /* Ensure full height */
+}
+
+/* Responsive padding for larger screens */
+@media (min-width: 768px) {
+    .container {
+        padding: 40px;
+    }
+}
+
+/* Even more padding on very large screens */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 90%;
+        /* Use 90% of screen width on very large displays */
+        padding: 60px 80px;
+        /* More horizontal padding */
+    }
+}
+
+header {
+    text-align: center;
+    margin-bottom: 40px;
+    margin-top: 20px;
+}
+
+h1 {
+    font-size: 4rem;
+    font-weight: 800;
+    margin: 0;
+    background: linear-gradient(to right, #e94560, #a03c58);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
+    letter-spacing: -2px;
+}
+
+header p {
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    margin-top: 10px;
+}
+
+/* Glassmorphism Panels */
+.input-group,
+.quick-launch {
+    background: var(--surface-color);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--glass-border);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: var(--glass-shadow);
+    margin-bottom: 30px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.input-group::after,
+.quick-launch::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent-color);
+    box-shadow: 0 0 15px var(--accent-color);
+}
+
+input {
+    flex: 1;
+    background: rgba(15, 52, 96, 0.6);
+    border: 1px solid rgba(233, 69, 96, 0.2);
+    padding: 16px 24px;
+    border-radius: 8px;
+    color: white;
+    font-size: 1.1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    background: rgba(15, 52, 96, 0.9);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 15px rgba(233, 69, 96, 0.2);
+}
+
+input::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+button {
+    padding: 16px 32px;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.6);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* Grid Layout */
+.apps-list-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+.apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+/* Better grid layout for large screens */
+@media (min-width: 1200px) {
+    .apps-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 35px;
+    }
+}
+
+.app-card {
+    background: var(--surface-color);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 160px;
+    position: relative;
+    overflow: hidden;
+}
+
+.app-card:hover {
+    transform: translateY(-5px);
+    background: var(--surface-hover);
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(233, 69, 96, 0.1);
+}
+
+.app-card h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.app-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0 0 25px 0;
+    opacity: 0.7;
+    font-family: monospace;
+}
+
+.app-card .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.app-card button {
+    flex: 1;
+    padding: 12px;
+    font-size: 0.9rem;
+    background: rgba(15, 52, 96, 0.8);
+    box-shadow: none;
+    border: 1px solid transparent;
+}
+
+.app-card button:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 15px rgba(233, 69, 96, 0.4);
+}
+
+.app-card .delete-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+}
+
+.app-card .delete-btn:hover {
+    background: rgba(255, 50, 50, 0.1);
+    border-color: #ff3333;
+    color: #ff3333;
+    box-shadow: 0 0 10px rgba(255, 50, 50, 0.2);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments for smaller windows */
+@media (max-width: 700px) {
+    h1 {
+        font-size: 3rem;
+    }
+
+    .input-group,
+    .quick-launch {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    input,
+    button {
+        width: 100%;
+    }
+
+    .apps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2.5rem;
+    }
+
+    header p {
+        font-size: 1rem;
+    }
+}/* About Page Styles */
+.about-card {
+    background: linear-gradient(135deg, rgba(22, 33, 62, 0.6), rgba(26, 26, 46, 0.6));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(233, 69, 96, 0.2);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.feature-box {
+    text-align: center;
+    padding: 20px;
+    background: rgba(15, 52, 96, 0.3);
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.feature-box:hover {
+    background: rgba(233, 69, 96, 0.1);
+    transform: translateY(-5px);
+}
+
+.tech-badge {
+    padding: 12px 20px;
+    background: rgba(22, 33, 62, 0.8);
+    border: 1px solid rgba(233, 69, 96, 0.3);
+    border-radius: 20px;
+    color: #8b9dc3;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.3s;
+}
+
+.tech-badge:hover {
+    background: rgba(233, 69, 96, 0.2);
+    color: #e94560;
+    border-color: #e94560;
+    transform: translateY(-2px);
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: #1a1a2e;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .custom-titlebar {
+            height: 40px;
+            background: linear-gradient(to right, #16213e, #1a1a2e);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            -webkit-app-region: drag;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .titlebar-title {
+            color: #e0e6ed;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .titlebar-title::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background: #e94560;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(233, 69, 96, 0.8);
+        }
+
+        .titlebar-buttons {
+            display: flex;
+            gap: 8px;
+            -webkit-app-region: no-drag;
+            height: 100%;
+            align-items: center;
+        }
+
+        .titlebar-buttons button {
+            background: transparent;
+            border: none;
+            color: #8b9dc3;
+            font-size: 14px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            border-radius: 6px;
+        }
+
+        .titlebar-buttons button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .titlebar-buttons .close-btn:hover {
+            background: rgba(232, 17, 35, 0.9);
+            color: white;
+            box-shadow: 0 0 10px rgba(232, 17, 35, 0.4);
+        }
+
+        webview {
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 40px);
+            background: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="custom-titlebar">
+        <span class="titlebar-title" id="appTitle">WebDock App</span>
+        <div class="titlebar-buttons">
+            <button id="minimize-btn" title="Minimize">
+                <svg width="10" height="1" viewBox="0 0 10 1" fill="currentColor">
+                    <path d="M0 0h10v1H0z" />
+                </svg>
+            </button>
+            <button id="maximize-btn" title="Maximize">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1">
+                    <rect x="0.5" y="0.5" width="9" height="9" />
+                </svg>
+            </button>
+            <button id="close-btn" class="close-btn" title="Close">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+                    <path d="M1 1l8 8M9 1l-8 8" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Debug Log Overlay -->
+    <div id="debug-log"
+        style="position:absolute; bottom:0; left:0; right:0; height: 100px; background:rgba(0,0,0,0.8); color:#0f0; font-family:monospace; font-size:12px; overflow:auto; padding:10px; pointer-events:none; z-index:9999;">
+    </div>
+
+    <!-- Removed custom partition to use default session -->
+    <webview id="appView" src="about:blank"
+        useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        allowpopups webpreferences="contextIsolation=no">
+    </webview>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const targetUrl = decodeURIComponent(params.get('url') || '');
+        const appName = decodeURIComponent(params.get('name') || 'WebDock App');
+
+        const webview = document.getElementById('appView');
+        const titleElement = document.getElementById('appTitle');
+        const debugLog = document.getElementById('debug-log');
+
+        function log(msg) {
+            console.log(msg);
+            const line = document.createElement('div');
+            line.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            debugLog.appendChild(line);
+            debugLog.scrollTop = debugLog.scrollHeight;
+        }
+
+        titleElement.innerText = appName;
+
+        // Window Controls
+        document.getElementById('minimize-btn').addEventListener('click', () => window.electronAPI.minimizeWindow());
+        document.getElementById('maximize-btn').addEventListener('click', () => window.electronAPI.maximizeWindow());
+        document.getElementById('close-btn').addEventListener('click', () => window.electronAPI.closeWindow());
+
+        // Webview Events
+        webview.addEventListener('did-start-loading', () => log('Started loading...'));
+        webview.addEventListener('did-stop-loading', () => log('Stopped loading.'));
+        webview.addEventListener('did-fail-load', (e) => log(`Failed load: ${e.errorDescription} (${e.errorCode})`));
+        webview.addEventListener('dom-ready', () => log('DOM Ready'));
+
+        if (targetUrl && targetUrl !== 'null') {
+            log(`Setting src to: ${targetUrl}`);
+            webview.src = targetUrl;
+        } else {
+            log('No URL provided!');
+            document.body.innerHTML += '<h1 style="color:white; text-align:center; margin-top:50px;">Error: No URL Provided</h1>';
+        }
+    </script>
+</body>
+
+</html>
